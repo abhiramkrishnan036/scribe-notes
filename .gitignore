@@ -1,0 +1,5 @@
+node_modules/
+scribe.db
+.env
+.env.*
+npm-debug.log*

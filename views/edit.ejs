@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Note — Scribe</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Edit Note</h1>
+        <p class="subtitle">Update your note in Scribe</p>
+      </div>
+      <a href="/" class="btn btn-secondary">Back to Notes</a>
+    </header>
+
+    <% if (error) { %>
+      <div class="empty-state">
+        <h2>Note Not Found</h2>
+        <p><%= error %></p>
+      </div>
+    <% } else { %>
+      <main class="form-card">
+        <div id="error-banner" class="error-banner" hidden></div>
+
+        <form id="edit-note-form" data-note-id="<%= note.id %>" novalidate>
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value="<%= note.title %>"
+              placeholder="Enter a note title"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="body">Body</label>
+            <textarea
+              id="body"
+              name="body"
+              rows="6"
+              placeholder="Write your note here..."
+              required
+            ><%= note.body %></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="/" class="btn btn-secondary">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </main>
+
+      <script>
+        const form = document.getElementById('edit-note-form');
+        const errorBanner = document.getElementById('error-banner');
+        const submitBtn = document.getElementById('submit-btn');
+        const noteId = form.dataset.noteId;
+
+        function showError(message) {
+          errorBanner.textContent = message;
+          errorBanner.hidden = false;
+        }
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          errorBanner.hidden = true;
+
+          const title = document.getElementById('title').value.trim();
+          const body = document.getElementById('body').value.trim();
+
+          if (!title || !body) {
+            showError('Please enter both a title and a body for your note.');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Saving...';
+
+          try {
+            const response = await fetch(`/api/notes/${noteId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, body })
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              throw new Error(data.error || 'Failed to update note.');
+            }
+
+            window.location.href = '/';
+          } catch (err) {
+            showError(err.message || 'Something went wrong while updating your note.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Save Changes';
+          }
+        });
+      </script>
+    <% } %>
+  </div>
+</body>
+</html>
